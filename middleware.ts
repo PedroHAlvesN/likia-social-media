@@ -8,19 +8,19 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const supabase = createSupabaseReqResClient(request, response);
+  const supabase = await createSupabaseReqResClient(request, response);
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && request.nextUrl.pathname.startsWith("/dashboard")) {
+  if (!user && !request.nextUrl.pathname.startsWith("/auth")) {
     const url = new URL("/auth/login", request.url)
     return NextResponse.redirect(url);
   }
   
   if (user && request.nextUrl.pathname.startsWith("/auth")) {
-    const url = new URL("/dashboard", request.url)
+    const url = new URL("/", request.url)
     return NextResponse.redirect(url);
   }
 
@@ -28,5 +28,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/auth/:path*"]
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|auth/callback).*)"]
 }
